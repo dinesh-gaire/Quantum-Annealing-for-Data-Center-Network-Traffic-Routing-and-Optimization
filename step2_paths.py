@@ -126,7 +126,27 @@ def print_candidate_paths(candidate_paths, flows):
                   f"bottleneck={bottleneck} Gbps | hops={hops}")
 
 
-
+# ── Build a lookup: which paths use a given link? ─────────────────────────────
+def build_link_path_index(candidate_paths):
+    """
+    Build a reverse index: for each link (u,v),
+    which (flow_id, path_idx) pairs use it?
+    
+    This is needed to build the QUBO congestion terms.
+    A link is represented as a frozenset {u,v} (undirected).
+    """
+    
+    link_index = {}  # link -> list of (flow_id, path_idx)
+    
+    for fid, path_list in candidate_paths.items():
+        for p_idx, path_info in enumerate(path_list):
+            for (u, v) in path_info['metrics']['links_used']:
+                link = frozenset({u, v})
+                if link not in link_index:
+                    link_index[link] = []
+                link_index[link].append((fid, p_idx))
+    
+    return link_index
 
 
 if __name__ == '__main__':
@@ -137,4 +157,11 @@ if __name__ == '__main__':
     candidate_paths = generate_all_candidate_paths(G, flows, k=3)
     print_candidate_paths(candidate_paths, flows)
     
+    link_index = build_link_path_index(candidate_paths)
     
+    print("\n" + "=" * 60)
+    print("LINK USAGE INDEX")
+    print("=" * 60)
+    for link, users in link_index.items():
+        link_str = ' ↔ '.join(sorted(link))
+        print(f"  {link_str}: used by {users}")
