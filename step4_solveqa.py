@@ -1,5 +1,6 @@
 # step4_solve_qa.py
 # Step 5: Solve QUBO using neal (Simulated Annealing)
+# Step 6: Decode solution and compute network metrics
 
 import neal
 import numpy as np
@@ -32,6 +33,48 @@ def solve_with_sa(Q_dict, num_reads=2000):
     return best_sample, best_energy, sampleset
 
 
+def decode_solution(best_sample, var_list, candidate_paths, flows):
+    """
+    Convert the raw binary solution (variable index -> 0/1)
+    into a human-readable routing assignment.
+    
+    Returns:
+        routing: dict mapping flow_id -> chosen path dict
+        feasible: True if exactly one path chosen per flow
+    """
+    
+    # Group variables by flow
+    routing   = {}
+    feasible  = True
+    
+    flow_ids = sorted(candidate_paths.keys())
+    
+    for fid in flow_ids:
+        num_paths      = len(candidate_paths[fid])
+        chosen_paths   = []
+        
+        for p_idx in range(num_paths):
+            # Find this variable's index
+            for var_idx, (vfid, vpidx) in enumerate(var_list):
+                if vfid == fid and vpidx == p_idx:
+                    if best_sample.get(var_idx, 0) == 1:
+                        chosen_paths.append(p_idx)
+                    break
+        
+        if len(chosen_paths) != 1:
+            feasible = False
+            routing[fid] = None  # constraint violated
+        else:
+            routing[fid] = {
+                'path_idx':  chosen_paths[0],
+                'path_info': candidate_paths[fid][chosen_paths[0]],
+            }
+    
+    return routing, feasible
+
+
+
+
 
 if __name__ == '__main__':
     
@@ -52,5 +95,10 @@ if __name__ == '__main__':
     
     print(f"  Best energy found : {best_energy:.4f}")
     print(f"  Total SA runs     : {len(list(sampleset.samples()))}")
+    
+    # ── Decode solution ───────────────────────────────────────────────────
+    routing, feasible = decode_solution(best_sample, var_list,
+                                        candidate_paths, flows)
+    print(f"  Solution feasible : {feasible}")
     
     
