@@ -205,4 +205,13 @@ if __name__ == '__main__':
     print_solution(routing, metrics, flows, candidate_paths,
                    label="QA — Simulated Annealing (neal)")
     
-    
+    # ── Show energy distribution across all SA runs ───────────────────────
+    print(f"\nEnergy distribution across {2000} SA runs:")
+    energies = [s.energy for s in sampleset.samples()]  # approximate
+    # Use record instead
+    energies = sampleset.record['energy']
+    print(f"  Best  energy: {min(energies):.4f}")
+    print(f"  Worst energy: {max(energies):.4f}")
+    print(f"  Mean  energy: {np.mean(energies):.4f}")
+    print(f"  Runs at best: "
+          f"{sum(1 for e in energies if abs(e - min(energies)) < 0.001)}")
