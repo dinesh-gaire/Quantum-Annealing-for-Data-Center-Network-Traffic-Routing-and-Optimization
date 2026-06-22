@@ -92,6 +92,48 @@ def solve_ecmp(G, flows, candidate_paths):
     return routing
 
 
+def compare_solutions(methods_results):
+    """
+    Print a side-by-side comparison table of all methods.
+    Also generate a bar chart.
+    """
+    
+    print("\n" + "=" * 70)
+    print("COMPARISON: QA vs OSPF vs ECMP")
+    print("=" * 70)
+    
+    # Header
+    print(f"\n{'Metric':<30}", end="")
+    for method_name, _ in methods_results:
+        print(f"{method_name:>15}", end="")
+    print()
+    print("-" * (30 + 15 * len(methods_results)))
+    
+    # Max utilization row
+    print(f"{'Max Link Utilization (%)':<30}", end="")
+    for _, metrics in methods_results:
+        val = metrics['max_utilization'] * 100
+        print(f"{val:>15.1f}", end="")
+    print()
+    
+    # Avg latency row
+    print(f"{'Avg Weighted Latency (ms)':<30}", end="")
+    for _, metrics in methods_results:
+        val = metrics['avg_latency_ms']
+        print(f"{val:>15.2f}", end="")
+    print()
+    
+    # Congestion score row
+    print(f"{'Congestion Score':<30}", end="")
+    for _, metrics in methods_results:
+        val = metrics['congestion_score']
+        print(f"{val:>15.4f}", end="")
+    print()
+    
+    print()
+
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     
@@ -132,5 +174,13 @@ if __name__ == '__main__':
                                             candidate_paths)
     print_solution(routing_ecmp, metrics_ecmp, flows, candidate_paths,
                    label="ECMP — Equal-Cost Multi-Path")
+    
+    # ── Comparison Table ──────────────────────────────────────────────────
+    methods_results = [
+        ("QA/SA",  metrics_qa),
+        ("OSPF",   metrics_ospf),
+        ("ECMP",   metrics_ecmp),
+    ]
+    compare_solutions(methods_results)
     
     
