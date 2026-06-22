@@ -51,6 +51,47 @@ def solve_ospf(G, flows):
     return routing
 
 
+def solve_ecmp(G, flows, candidate_paths):
+    """
+    ECMP (Equal-Cost Multi-Path): distribute flows across
+    equal-cost paths in round-robin fashion.
+    
+    For our topology, if multiple shortest paths exist,
+    ECMP distributes flows across them.
+    
+    We simulate this by assigning flows to paths in round-robin
+    order among the shortest (equal-latency) paths.
+    """
+    
+    routing = {}
+    
+    for flow in flows:
+        fid    = flow['id']
+        paths  = candidate_paths[fid]
+        
+        if not paths:
+            routing[fid] = None
+            continue
+        
+        # Find minimum latency
+        min_latency = min(p['metrics']['total_latency'] for p in paths)
+        
+        # All paths with minimum latency (equal-cost paths)
+        equal_cost = [p for p in paths
+                      if p['metrics']['total_latency'] == min_latency]
+        
+        # Round-robin: assign this flow to one of the equal-cost paths
+        # Use flow_id % num_equal_cost as a simple deterministic choice
+        chosen = equal_cost[fid % len(equal_cost)]
+        
+        routing[fid] = {
+            'path_idx':  0,
+            'path_info': chosen,
+        }
+    
+    return routing
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
     
@@ -83,5 +124,13 @@ if __name__ == '__main__':
                                             candidate_paths)
     print_solution(routing_ospf, metrics_ospf, flows, candidate_paths,
                    label="OSPF — Dijkstra Shortest Path")
+    
+    # ── Method 3: ECMP ────────────────────────────────────────────────────
+    print("\n[3/3] Solving with ECMP (Equal-Cost Multi-Path)...")
+    routing_ecmp = solve_ecmp(G, flows, candidate_paths)
+    metrics_ecmp = compute_network_metrics(G, flows, routing_ecmp,
+                                            candidate_paths)
+    print_solution(routing_ecmp, metrics_ecmp, flows, candidate_paths,
+                   label="ECMP — Equal-Cost Multi-Path")
     
     
