@@ -254,4 +254,20 @@ if __name__ == '__main__':
     # ── Bar Chart ─────────────────────────────────────────────────────────
     plot_comparison(G, flows, methods_results, candidate_paths)
     
+    # ── Final verdict ─────────────────────────────────────────────────────
+    print("=" * 60)
+    print("FINAL VERDICT")
+    print("=" * 60)
     
+    best_method = min(methods_results,
+                      key=lambda x: x[1]['congestion_score'])
+    print(f"\nLowest congestion score: {best_method[0]}")
+    print(f"  Score = {best_method[1]['congestion_score']:.4f}")
+    
+    best_latency = min(methods_results,
+                       key=lambda x: x[1]['avg_latency_ms'])
+    print(f"\nLowest average latency: {best_latency[0]}")
+    print(f"  Latency = {best_latency[1]['avg_latency_ms']:.2f} ms")
+    
+    print(f"\nQA feasible solution found: {feasible_qa}")
+    print(f"QA energy: {best_energy:.4f}")
