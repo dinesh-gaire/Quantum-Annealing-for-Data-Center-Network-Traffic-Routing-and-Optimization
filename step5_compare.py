@@ -133,6 +133,74 @@ def compare_solutions(methods_results):
     print()
 
 
+def plot_comparison(G, flows, methods_results, candidate_paths):
+    """
+    Generate two comparison plots:
+    1. Bar chart: max utilization and avg latency per method
+    2. Link utilization heatmap for each method
+    """
+    
+    method_names = [name for name, _ in methods_results]
+    n_methods    = len(methods_results)
+    
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+    fig.suptitle('Routing Method Comparison: QA vs Classical',
+                 fontsize=14, fontweight='bold')
+    
+    colors = ['#e74c3c', '#3498db', '#2ecc71']
+    
+    # ── Plot 1: Max Link Utilization ──────────────────────────────────────
+    ax1   = axes[0]
+    utils = [m['max_utilization'] * 100 for _, m in methods_results]
+    bars  = ax1.bar(method_names, utils, color=colors, width=0.5,
+                    edgecolor='black', linewidth=0.8)
+    
+    ax1.set_ylabel('Max Link Utilization (%)', fontsize=11)
+    ax1.set_title('Maximum Link Utilization\n(lower = better)',
+                  fontsize=11)
+    ax1.set_ylim(0, max(utils) * 1.3)
+    ax1.axhline(y=100, color='red', linestyle='--',
+                linewidth=1, label='100% (congestion)')
+    
+    for bar, val in zip(bars, utils):
+        ax1.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
+                 f'{val:.1f}%', ha='center', va='bottom', fontweight='bold')
+    
+    # ── Plot 2: Average Latency ───────────────────────────────────────────
+    ax2      = axes[1]
+    latencies = [m['avg_latency_ms'] for _, m in methods_results]
+    bars2    = ax2.bar(method_names, latencies, color=colors, width=0.5,
+                       edgecolor='black', linewidth=0.8)
+    
+    ax2.set_ylabel('Avg Weighted Latency (ms)', fontsize=11)
+    ax2.set_title('Average Weighted Path Latency\n(lower = better)',
+                  fontsize=11)
+    ax2.set_ylim(0, max(latencies) * 1.3)
+    
+    for bar, val in zip(bars2, latencies):
+        ax2.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.02,
+                 f'{val:.2f}ms', ha='center', va='bottom',
+                 fontweight='bold')
+    
+    # ── Plot 3: Congestion Score ──────────────────────────────────────────
+    ax3     = axes[2]
+    scores  = [m['congestion_score'] for _, m in methods_results]
+    bars3   = ax3.bar(method_names, scores, color=colors, width=0.5,
+                      edgecolor='black', linewidth=0.8)
+    
+    ax3.set_ylabel('Congestion Score (sum of util²)', fontsize=11)
+    ax3.set_title('Congestion Score\n(lower = better, matches QUBO objective)',
+                  fontsize=11)
+    ax3.set_ylim(0, max(scores) * 1.3)
+    
+    for bar, val in zip(bars3, scores):
+        ax3.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.005,
+                 f'{val:.3f}', ha='center', va='bottom', fontweight='bold')
+    
+    plt.tight_layout()
+    plt.savefig('comparison.png', dpi=150, bbox_inches='tight')
+    plt.show()
+    print("Comparison chart saved to comparison.png")
 
 # ─────────────────────────────────────────────────────────────────────────────
 if __name__ == '__main__':
@@ -182,5 +250,8 @@ if __name__ == '__main__':
         ("ECMP",   metrics_ecmp),
     ]
     compare_solutions(methods_results)
+    
+    # ── Bar Chart ─────────────────────────────────────────────────────────
+    plot_comparison(G, flows, methods_results, candidate_paths)
     
     
