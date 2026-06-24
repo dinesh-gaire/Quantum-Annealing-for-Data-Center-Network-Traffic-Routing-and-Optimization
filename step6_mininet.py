@@ -91,3 +91,98 @@ def create_network():
     return net
 
 
+# ─── Install routing rules ───────────────────────────────────────────────────
+
+def clear_flows(net):
+    """Delete all OpenFlow rules from every switch."""
+    for sw_name in ['C1', 'C2', 'A1', 'A2', 'E1', 'E2']:
+        sw = net.get(sw_name)
+        sw.cmd(f'ovs-ofctl del-flows {sw_name}')
+
+
+def get_out_port(net, sw_name, neighbor_name):
+    """
+    Find the output port number on switch sw_name
+    that connects to neighbor_name.
+    """
+    sw = net.get(sw_name)
+    for intf in sw.intfList():
+        if intf.link:
+            intf1 = intf.link.intf1
+            intf2 = intf.link.intf2
+            other_intf = intf2 if intf1.node == sw else intf1
+            if other_intf.node.name == neighbor_name:
+                return sw.ports[intf]
+    return None
+
+
+def install_routing(net, routing, flows):
+    """
+    Install OpenFlow rules for the given routing assignment.
+
+    For each flow, walk its path and install a forwarding rule
+    at each switch: match (src_ip, dst_ip) → output port.
+
+    Also install reverse ARP rules so ARP packets are flooded.
+    """
+
+    # First: enable ARP flooding on all switches
+    for sw_name in ['C1', 'C2', 'A1', 'A2', 'E1', 'E2']:
+        sw = net.get(sw_name)
+        sw.cmd(f'ovs-ofctl add-flow {sw_name} '
+               f'priority=100,arp,actions=flood')
+
+    host_ip = {'E1': '10.0.0.1', 'E2': '10.0.0.2'}
+
+    for fid, assignment in routing.items():
+        if assignment is None:
+            print(f"  WARNING: Flow {fid} has no assignment, skipping.")
+            continue
+
+        path_nodes = assignment['path_info']['nodes']
+        flow       = flows[fid]
+        src_ip     = host_ip[flow['src']]
+        dst_ip     = host_ip[flow['dst']]
+
+        print(f"  Installing Flow {fid} ({src_ip}→{dst_ip}): "
+              f"{' → '.join(path_nodes)}")
+
+        # Install at each switch hop
+        for i in range(len(path_nodes) - 1):
+            current = path_nodes[i]
+            nxt     = path_nodes[i + 1]
+
+            # Skip if current node is a host (no switch to configure)
+            if current.startswith('h'):
+                continue
+
+            out_port = get_out_port(net, current, nxt)
+
+            if out_port is None:
+                print(f"    WARNING: Cannot find port {current}→{nxt}")
+                continue
+
+            sw = net.get(current)
+            sw.cmd(
+                f'ovs-ofctl add-flow {current} '
+                f'priority=200,'
+                f'ip,nw_src={src_ip},nw_dst={dst_ip},'
+                f'actions=output:{out_port}'
+            )
+
+        # Also: install rule at the destination edge switch
+        # to deliver to the host
+        last_sw = path_nodes[-1]   # e.g. E2
+        if not last_sw.startswith('h'):
+            dst_host = 'h2' if dst_ip == '10.0.0.2' else 'h1'
+            out_port = get_out_port(net, last_sw, dst_host)
+            if out_port:
+                sw = net.get(last_sw)
+                sw.cmd(
+                    f'ovs-ofctl add-flow {last_sw} '
+                    f'priority=200,'
+                    f'ip,nw_src={src_ip},nw_dst={dst_ip},'
+                    f'actions=output:{out_port}'
+                )
+
+
