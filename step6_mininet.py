@@ -186,3 +186,73 @@ def install_routing(net, routing, flows):
                 )
 
 
+# ─── Measurements ────────────────────────────────────────────────────────────
+
+def measure_latency(h1, h2, count=10):
+    """
+    Measure round-trip latency using ping.
+    Returns avg RTT in ms, or None if failed.
+    """
+    output = h1.cmd(f'ping -c {count} -i 0.1 10.0.0.2 2>&1')
+
+    # Parse: rtt min/avg/max/mdev = X/X/X/X ms
+    match = re.search(
+        r'rtt min/avg/max/mdev = [\d.]+/([\d.]+)/[\d.]+/[\d.]+ ms',
+        output
+    )
+    if match:
+        return float(match.group(1))
+
+    # Fallback: check if any pings succeeded
+    if '0 received' in output or 'Network unreachable' in output:
+        print(f"    Ping failed. Output:\n{output[:300]}")
+        return None
+
+    return None
+
+
+def measure_throughput(h1, h2, duration=8):
+    """
+    Measure TCP throughput using iperf3.
+    Returns throughput in Mbps, or None if failed.
+    """
+    # Start server
+    h2.cmd('pkill -f iperf3 2>/dev/null; sleep 0.5')
+    h2.cmd('iperf3 -s -D --one-off 2>/dev/null')
+    time.sleep(1)
+
+    # Run client
+    output = h1.cmd(f'iperf3 -c 10.0.0.2 -t {duration} -J 2>&1')
+
+    # Try JSON parse
+    try:
+        data = json.loads(output)
+        bps  = data['end']['sum_received']['bits_per_second']
+        return bps / 1e6
+    except (json.JSONDecodeError, KeyError):
+        pass
+
+    # Fallback: text parse
+    match = re.search(r'([\d.]+)\s+Mbits/sec\s+\S+\s+receiver', output)
+    if match:
+        return float(match.group(1))
+
+    match = re.search(r'([\d.]+)\s+Gbits/sec\s+\S+\s+receiver', output)
+    if match:
+        return float(match.group(1)) * 1000
+
+    print(f"    iperf3 parse failed. Output snippet:\n{output[:300]}")
+    return None
+
+
+def measure_packet_loss(h1, h2, count=20):
+    """
+    Measure packet loss % using ping.
+    """
+    output = h1.cmd(f'ping -c {count} -i 0.05 10.0.0.2 2>&1')
+    match  = re.search(r'(\d+)% packet loss', output)
+    if match:
+        return float(match.group(1))
+    return None
+
+
