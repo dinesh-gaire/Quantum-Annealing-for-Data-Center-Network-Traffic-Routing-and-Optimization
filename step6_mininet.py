@@ -368,4 +368,27 @@ if __name__ == '__main__':
     results['QA/SA'] = run_experiment(routing_qa,   flows, "QA — Simulated Annealing")
     results['OSPF']  = run_experiment(routing_ospf, flows, "OSPF — Dijkstra")
 
+    # ── Print comparison table ─────────────────────────────────────────────
+    print("\n" + "=" * 60)
+    print("REAL NETWORK MEASUREMENT RESULTS (Mininet)")
+    print("=" * 60)
+
+    metrics_display = [
+        ('latency_ms',      'Avg RTT Latency (ms)',    '{:.2f}'),
+        ('throughput_mbps', 'TCP Throughput (Mbps)',   '{:.1f}'),
+        ('packet_loss_pct', 'Packet Loss (%)',         '{:.1f}'),
+    ]
+
+    print(f"\n{'Metric':<30} {'QA/SA':>12} {'OSPF':>12}")
+    print("-" * 56)
+
+    for key, label, fmt in metrics_display:
+        qa_val   = results['QA/SA'].get(key)
+        ospf_val = results['OSPF'].get(key)
+
+        qa_str   = fmt.format(qa_val)   if qa_val   is not None else 'N/A'
+        ospf_str = fmt.format(ospf_val) if ospf_val is not None else 'N/A'
+
+        print(f"{label:<30} {qa_str:>12} {ospf_str:>12}")
+
     
