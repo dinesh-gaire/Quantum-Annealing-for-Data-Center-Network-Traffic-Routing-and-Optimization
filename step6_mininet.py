@@ -391,4 +391,36 @@ if __name__ == '__main__':
 
         print(f"{label:<30} {qa_str:>12} {ospf_str:>12}")
 
-    
+    # ── Verdict ───────────────────────────────────────────────────────────
+    print("\n" + "=" * 60)
+    print("VERDICT")
+    print("=" * 60)
+
+    qa_lat   = results['QA/SA'].get('latency_ms')
+    ospf_lat = results['OSPF'].get('latency_ms')
+
+    if qa_lat and ospf_lat:
+        if qa_lat < ospf_lat:
+            improvement = ((ospf_lat - qa_lat) / ospf_lat) * 100
+            print(f"\nQA routing achieved {improvement:.1f}% lower latency than OSPF.")
+        elif qa_lat == ospf_lat:
+            print(f"\nQA and OSPF achieved identical latency on this topology.")
+        else:
+            diff = ((qa_lat - ospf_lat) / ospf_lat) * 100
+            print(f"\nOSPF achieved {diff:.1f}% lower latency than QA on this instance.")
+
+    qa_tp   = results['QA/SA'].get('throughput_mbps')
+    ospf_tp = results['OSPF'].get('throughput_mbps')
+
+    if qa_tp and ospf_tp:
+        if qa_tp > ospf_tp:
+            improvement = ((qa_tp - ospf_tp) / ospf_tp) * 100
+            print(f"QA routing achieved {improvement:.1f}% higher throughput than OSPF.")
+        elif qa_tp == ospf_tp:
+            print(f"QA and OSPF achieved identical throughput.")
+        else:
+            diff = ((ospf_tp - qa_tp) / ospf_tp) * 100
+            print(f"OSPF achieved {diff:.1f}% higher throughput than QA on this instance.")
+
+    print(f"\nNote: measurements are from a single-flow h1→h2 iperf3 test.")
+    print(f"Full multi-flow experiments will be part of the thesis research.")
