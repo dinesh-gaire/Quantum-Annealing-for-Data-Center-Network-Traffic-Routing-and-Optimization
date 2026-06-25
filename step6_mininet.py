@@ -10,10 +10,10 @@ import re
 # Import your existing modules first
 sys.path.insert(0, '/home/dineshgaire/Desktop/Major Project/quantum_dcn_prototype')
 
-from step1_network  import build_dcn_topology, define_flows
+from step1_network import build_dcn_topology, define_flows
 from step2_paths    import generate_all_candidate_paths, build_link_path_index
 from step3_qubo     import build_qubo
-from step4_solve_qa import solve_with_sa, decode_solution
+from step4_solveqa import solve_with_sa, decode_solution
 from step5_compare  import solve_ospf
 
 # Add Mininet path AFTER scientific/project imports
@@ -256,3 +256,116 @@ def measure_packet_loss(h1, h2, count=20):
     return None
 
 
+# ─── Run one experiment ──────────────────────────────────────────────────────
+
+def run_experiment(routing, flows, label):
+    """
+    Spin up a fresh Mininet network, install routing,
+    run measurements, tear down, return results.
+    """
+
+    print(f"\n{'─'*50}")
+    print(f"  Experiment: {label}")
+    print(f"{'─'*50}")
+
+    net = create_network()
+    net.start()
+    time.sleep(2)  # let OVS settle
+
+    # Clear any auto-installed flows
+    clear_flows(net)
+    time.sleep(0.5)
+
+    # Install routing rules
+    install_routing(net, routing, flows)
+    time.sleep(1)
+
+    h1 = net.get('h1')
+    h2 = net.get('h2')
+
+    # ── Connectivity check ────────────────────────────────────────────────
+    print(f"\n  Connectivity check (ping 3 packets)...")
+    loss = h1.cmd('ping -c 3 -W 2 10.0.0.2 2>&1')
+    if '3 received' in loss or '2 received' in loss or '1 received' in loss:
+        print(f"  ✓ Connectivity OK")
+    else:
+        print(f"  ✗ Connectivity FAILED — check OpenFlow rules")
+        print(f"    Ping output: {loss[:200]}")
+        net.stop()
+        return {'latency_ms': None, 'throughput_mbps': None,
+                'packet_loss_pct': None, 'connected': False}
+
+    # ── Latency ───────────────────────────────────────────────────────────
+    print(f"  Measuring latency...")
+    latency = measure_latency(h1, h2, count=20)
+    print(f"  Avg RTT: {latency} ms")
+
+    # ── Packet loss ───────────────────────────────────────────────────────
+    print(f"  Measuring packet loss...")
+    loss_pct = measure_packet_loss(h1, h2, count=30)
+    print(f"  Packet loss: {loss_pct}%")
+
+    # ── Throughput ────────────────────────────────────────────────────────
+    print(f"  Measuring throughput (iperf3, 8 seconds)...")
+    throughput = measure_throughput(h1, h2, duration=8)
+    print(f"  Throughput: {throughput:.1f} Mbps"
+          if throughput else "  Throughput: measurement failed")
+
+    net.stop()
+    time.sleep(3)  # wait before next experiment to clean up OVS state
+
+    return {
+        'latency_ms':      latency,
+        'throughput_mbps': throughput,
+        'packet_loss_pct': loss_pct,
+        'connected':       True,
+    }
+
+
+# ─── Main ────────────────────────────────────────────────────────────────────
+
+if __name__ == '__main__':
+
+    setLogLevel('warning')
+
+    print("=" * 60)
+    print("MININET INTEGRATION — REAL NETWORK MEASUREMENT")
+    print("=" * 60)
+
+    # ── Compute routing decisions ─────────────────────────────────────────
+    print("\nComputing routing decisions from QUBO/NetworkX...")
+
+    G               = build_dcn_topology()
+    flows           = define_flows()
+    candidate_paths = generate_all_candidate_paths(G, flows, k=3)
+    link_index      = build_link_path_index(candidate_paths)
+
+    Q, Q_dict, var_index, var_list, lam = build_qubo(
+        G, flows, candidate_paths, link_index
+    )
+
+    best_sample, best_energy, _ = solve_with_sa(Q_dict, num_reads=2000)
+    routing_qa, feasible = decode_solution(
+        best_sample, var_list, candidate_paths, flows
+    )
+    routing_ospf = solve_ospf(G, flows)
+
+    print(f"  QA routing  : feasible={feasible}, energy={best_energy:.4f}")
+    print(f"  OSPF routing: computed")
+
+    print("\nQA routing decision:")
+    for fid, a in routing_qa.items():
+        if a:
+            print(f"  Flow {fid}: {' → '.join(a['path_info']['nodes'])}")
+
+    print("\nOSPF routing decision:")
+    for fid, a in routing_ospf.items():
+        if a:
+            print(f"  Flow {fid}: {' → '.join(a['path_info']['nodes'])}")
+
+    # ── Run Mininet experiments ────────────────────────────────────────────
+    results = {}
+    results['QA/SA'] = run_experiment(routing_qa,   flows, "QA — Simulated Annealing")
+    results['OSPF']  = run_experiment(routing_ospf, flows, "OSPF — Dijkstra")
+
+    
