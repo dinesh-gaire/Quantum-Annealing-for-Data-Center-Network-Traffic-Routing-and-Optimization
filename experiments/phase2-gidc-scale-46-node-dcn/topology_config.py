@@ -66,3 +66,31 @@ RACK_WEIGHTS = {
 
 # NIC capacity of every server in Gbps; per-server offered load never exceeds it
 NIC_GBPS = 1.0
+
+# Traffic scenarios (ASSUMED mixes of three flow classes):
+#   elephant   : large, long-lived transfers (database sync, backup, VM migration)
+#   background : steady service-to-service traffic
+#   burst      : short, intense request spikes
+TRAFFIC_SCENARIOS = {
+    'off_peak': {
+        'description': 'Off-peak (night): backup and synchronisation dominated',
+        'n_flows': 24,
+        'mix': {'elephant': 0.35, 'background': 0.45, 'burst': 0.20},
+        'demand': {'elephant': (0.30, 0.60), 'background': (0.03, 0.10),
+                   'burst': (0.05, 0.20)},
+    },
+    'business_hours': {
+        'description': 'Business hours: mixed e-government workload',
+        'n_flows': 48,
+        'mix': {'elephant': 0.15, 'background': 0.55, 'burst': 0.30},
+        'demand': {'elephant': (0.25, 0.55), 'background': (0.05, 0.15),
+                   'burst': (0.08, 0.30)},
+    },
+    'peak_overload': {
+        'description': 'Peak overload: heavy load that stresses the fabric',
+        'n_flows': 72,
+        'mix': {'elephant': 0.20, 'background': 0.45, 'burst': 0.35},
+        'demand': {'elephant': (0.25, 0.55), 'background': (0.05, 0.15),
+                   'burst': (0.08, 0.30)},
+    },
+}
