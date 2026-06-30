@@ -37,3 +37,30 @@ def build_nepal_dcn():
     for (u, v, cap, lat, ltype) in LINKS:
         _add_link(G, u, v, cap, lat, ltype)
     return G
+
+def build_fat_tree(k, cap=1.0, lat=0.5):
+    """Standard k-ary fat-tree: k pods, (k/2)^2 cores, (k/2) servers per edge."""
+    assert k % 2 == 0 and k >= 4
+    h = k // 2
+    G = nx.Graph()
+    cores = [f'C{i}' for i in range(h * h)]
+    for c in cores:
+        G.add_node(c, layer='core')
+    for p in range(k):
+        aggs = [f'A{p}_{j}' for j in range(h)]
+        edges = [f'E{p}_{j}' for j in range(h)]
+        for a in aggs:
+            G.add_node(a, layer='aggregation')
+        for e in edges:
+            G.add_node(e, layer='edge')
+        for j, a in enumerate(aggs):
+            for e in edges:
+                _add_link(G, a, e, cap, lat, 'agg-edge')
+            for c in cores[j * h:(j + 1) * h]:
+                _add_link(G, c, a, cap, lat, 'core-agg')
+        for j, e in enumerate(edges):
+            for s in range(h):
+                sv = f'S{p}_{j}_{s}'
+                G.add_node(sv, layer='server')
+                _add_link(G, e, sv, cap, 0.1, 'edge-server')
+    return G
