@@ -64,3 +64,34 @@ def build_fat_tree(k, cap=1.0, lat=0.5):
                 G.add_node(sv, layer='server')
                 _add_link(G, e, sv, cap, 0.1, 'edge-server')
     return G
+
+def servers_of(G):
+    return [n for n, d in G.nodes(data=True) if d['layer'] == 'server']
+
+
+def fabric_links(G):
+    """All directed fabric links (server access links excluded)."""
+    out = []
+    for u, v, d in G.edges(data=True):
+        if d['link_type'] != 'edge-server':
+            out.append((u, v))
+            out.append((v, u))
+    return out
+
+
+def print_topology_summary(G):
+    print('=' * 66)
+    print('DCN TOPOLOGY SUMMARY')
+    print('=' * 66)
+    for layer in ('core', 'aggregation', 'edge', 'server'):
+        nodes = [n for n, d in G.nodes(data=True) if d['layer'] == layer]
+        print(f'  {layer:12s}: {len(nodes):3d} nodes')
+    print(f'  Total nodes : {G.number_of_nodes()}')
+    print(f'  Total links : {G.number_of_edges()}  '
+          f'(fabric directed links: {len(fabric_links(G))})')
+    counts = {}
+    for u, v, d in G.edges(data=True):
+        key = (d['link_type'], d['capacity'])
+        counts[key] = counts.get(key, 0) + 1
+    for (lt, cap), n in sorted(counts.items()):
+        print(f'    {lt:12s}: {n:3d} links at {cap:g} Gbps')
