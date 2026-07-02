@@ -157,3 +157,61 @@ def generate_traffic_matrix(G, scenario='business_hours', seed=42,
                       f'mean {np.mean(sel):.3f} Gbps')
     return flows
 
+def print_flow_sample(flows, n=8):
+    print(f"\n  {'ID':>3} {'Src':>6} {'Dst':>6} {'Demand(G)':>10}  Class")
+    for f in flows[:n]:
+        print(f"  {f['id']:>3} {f['src']:>6} {f['dst']:>6} "
+              f"{f['demand']:>10.3f}  {f['flow_type']}")
+    if len(flows) > n:
+        print(f'  ... {len(flows) - n} more flows')
+
+
+def visualize_topology(G, path='nepal_dcn_topology.png'):
+    """Monochrome layered drawing of the GIDC-scale model."""
+    pos = {}
+    for i, n in enumerate(CORE_NODES):
+        pos[n] = (6.7 + (i - 0.5) * 3.0, 8.0)
+    for i, n in enumerate(AGG_NODES):
+        pod, j = divmod(i, 2)
+        pos[n] = (pod * 6.8 + 3.3 + (j - 0.5) * 2.4, 5.6)
+    for i, n in enumerate(EDGE_NODES):
+        pos[n] = (i * 1.7 + 1.07, 3.2)
+    for i, n in enumerate(SERVER_NODES):
+        r, s = divmod(i, 4)
+        pos[n] = (r * 1.7 + s * 0.38 + 0.5, 1.0)
+
+    style = {'core': ('#1a1a1a', 1300, 's'), 'aggregation': ('#555555', 900, 's'),
+             'edge': ('#8c8c8c', 600, 's'), 'server': ('#d0d0d0', 150, 'o')}
+    ewidth = {'backbone': 3.0, 'core-agg': 1.8, 'agg-edge': 1.0, 'edge-server': 0.5}
+
+    fig, ax = plt.subplots(figsize=(16, 9))
+    for lt, wd in ewidth.items():
+        el = [(u, v) for u, v, d in G.edges(data=True) if d['link_type'] == lt]
+        nx.draw_networkx_edges(G, pos, edgelist=el, width=wd,
+                               edge_color='#444444', ax=ax)
+    for layer, (col, size, shp) in style.items():
+        nl = [n for n, d in G.nodes(data=True) if d['layer'] == layer]
+        nx.draw_networkx_nodes(G, pos, nodelist=nl, node_color=col,
+                               node_size=size, node_shape=shp,
+                               edgecolors='black', ax=ax)
+    labels = {n: n for n in CORE_NODES + AGG_NODES + EDGE_NODES}
+    nx.draw_networkx_labels(G, pos, labels=labels, font_size=8,
+                            font_color='white', font_weight='bold', ax=ax)
+    for text, y in (('Core (10 Gbps)', 8.6), ('Aggregation (10 / 1 Gbps)', 6.2),
+                    ('Edge / ToR (1 Gbps)', 3.8), ('Servers (1 Gbps NIC)', 1.5)):
+        ax.text(-0.2, y, text, fontsize=9, style='italic')
+    ax.set_title('GIDC-Scale DCN Model: 2 Core, 4 Aggregation, 8 Edge, '
+                 '32 Servers (assumed parameters)', fontsize=12)
+    ax.axis('off')
+    plt.tight_layout()
+    plt.savefig(path, dpi=150, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    print(f'Topology diagram saved to {path}')
+
+
+if __name__ == '__main__':
+    G = build_nepal_dcn()
+    print_topology_summary(G)
+    flows = generate_traffic_matrix(G, 'business_hours')
+    print_flow_sample(flows)
+    visualize_topology(G)
