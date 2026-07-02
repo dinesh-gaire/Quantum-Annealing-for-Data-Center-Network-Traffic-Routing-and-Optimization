@@ -27,3 +27,43 @@ def make_path(G, nodes):
 def equal_cost_paths(G, src, dst):
     """All minimum-hop paths (the ECMP set), in deterministic order."""
     return sorted(nx.all_shortest_paths(G, src, dst))
+
+def _spread(items, k):
+    """Pick k items evenly spread over a sorted list (keeps path diversity)."""
+    n = len(items)
+    if n <= k:
+        return list(items)
+    idx = sorted({round(i * (n - 1) / (k - 1)) for i in range(k)})
+    return [items[i] for i in idx]
+
+
+def candidate_paths_for_pair(G, src, dst, k):
+    """
+    Up to k candidate paths. Minimum-hop paths are chosen first, spread evenly
+    so that they differ in the aggregation AND core switch used (choosing the
+    k lowest-latency ones would put every candidate on the same uplink and
+    remove the routing choice). If fewer than k minimum-hop paths exist,
+    the set is completed with the next-shortest detours.
+    """
+    base = equal_cost_paths(G, src, dst)
+    chosen = _spread(base, k)
+    if len(chosen) < k:
+        have = {tuple(p) for p in chosen}
+        for p in itertools.islice(nx.shortest_simple_paths(G, src, dst,
+                                                           weight='cost'), 3 * k):
+            if tuple(p) not in have:
+                chosen.append(p)
+                have.add(tuple(p))
+            if len(chosen) == k:
+                break
+    return [make_path(G, p) for p in chosen]
+
+
+def generate_candidate_paths(G, flows, k=4):
+    cache, cands = {}, {}
+    for f in flows:
+        key = (f['src'], f['dst'])
+        if key not in cache:
+            cache[key] = candidate_paths_for_pair(G, f['src'], f['dst'], k)
+        cands[f['id']] = cache[key]
+    return cands
