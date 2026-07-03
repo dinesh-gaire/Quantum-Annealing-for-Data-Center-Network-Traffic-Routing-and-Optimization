@@ -56,3 +56,42 @@ def build_qubo(G, flows, cands, lambda_mode='tight', lambda_value=None):
                 r, c = (i, j) if i < j else (j, i)
                 Q[r, c] += 2.0 * s * d[i] * d[j]
     Q_obj = Q.copy()
+
+    # ---- penalty coefficient --------------------------------------------
+    if lambda_value is not None:
+        lam = float(lambda_value)
+    elif lambda_mode == 'conservative':
+        lam = 1.5 * sum(
+            (sum(demand[f] for f in link_flows[l]) / G[l[0]][l[1]]['capacity']) ** 2
+            for l in link_vars)
+    else:
+        sym = Q_obj + Q_obj.T - np.diag(np.diag(Q_obj))   # symmetric view
+        marginal = sym.sum(axis=1)             # Q_ii + sum_j Q_ij : max gain
+        per_flow = defaultdict(list)
+        for (fid, _), v in var_index.items():
+            per_flow[fid].append(marginal[v])
+        lam = 1.05 * max(min(vals) for vals in per_flow.values())
+        lam = max(lam, 1e-3)
+
+    # ---- one-hot penalty ------------------------------------------------
+    flow_vars = defaultdict(list)
+    for (fid, _), v in var_index.items():
+        flow_vars[fid].append(v)
+    for vs in flow_vars.values():
+        for v in vs:
+            Q[v, v] -= lam
+        for a in range(len(vs)):
+            for b in range(a + 1, len(vs)):
+                Q[vs[a], vs[b]] += 2.0 * lam
+
+    Q_dict = {(i, j): float(Q[i, j]) for i in range(n)
+              for j in range(i, n) if Q[i, j] != 0.0}
+    n_flows = len(flow_vars)
+    # interaction-graph statistics (used for the embedding discussion)
+    nnz_off = int(np.count_nonzero(np.triu(Q, 1)))
+    return {'Q': Q, 'Q_obj': Q_obj, 'Q_dict': Q_dict, 'var_index': var_index,
+            'var_list': var_list, 'n': n, 'n_flows': n_flows, 'lam': lam,
+            'lambda_mode': lambda_mode if lambda_value is None else 'fixed',
+            'offset': -lam * n_flows, 'n_interactions': nnz_off,
+            'density': nnz_off / (n * (n - 1) / 2) if n > 1 else 0.0}
+
