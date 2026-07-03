@@ -95,3 +95,67 @@ def build_qubo(G, flows, cands, lambda_mode='tight', lambda_value=None):
             'offset': -lam * n_flows, 'n_interactions': nnz_off,
             'density': nnz_off / (n * (n - 1) / 2) if n > 1 else 0.0}
 
+def energy_of(qubo, x):
+    return float(x @ qubo['Q'] @ x)
+
+
+def congestion_direct(G, flows, cands, choice):
+    """Congestion score computed from first principles, without any matrix."""
+    load = defaultdict(float)
+    dem = {f['id']: f['demand'] for f in flows}
+    for fid, pidx in choice.items():
+        for l in cands[fid][pidx]['fabric_links']:
+            load[l] += dem[fid]
+    return sum((v / G[l[0]][l[1]]['capacity']) ** 2 for l, v in load.items())
+
+
+def verify_qubo(G, flows, cands, qubo, trials=300, seed=0):
+    """
+    Correctness test 1: for random feasible assignments, the QUBO energy must
+    equal the directly computed congestion minus lambda * (number of flows).
+    Returns the largest absolute discrepancy (should be ~1e-12).
+    """
+    rng = np.random.default_rng(seed)
+    worst = 0.0
+    for _ in range(trials):
+        choice = {f['id']: int(rng.integers(len(cands[f['id']]))) for f in flows}
+        x = np.zeros(qubo['n'])
+        for fid, pidx in choice.items():
+            x[qubo['var_index'][(fid, pidx)]] = 1.0
+        e = energy_of(qubo, x)
+        direct = congestion_direct(G, flows, cands, choice) + qubo['offset']
+        worst = max(worst, abs(e - direct))
+    return worst
+
+
+def exhaustive_check(G, flows, cands, lambda_mode='tight', max_vars=20):
+    """
+    Correctness test 2 (exhaustive enumeration): on a small instance, enumerate
+    all 2^n binary vectors, and confirm that the minimum-energy vector is
+    feasible and equals the best feasible routing found by brute force.
+    """
+    qubo = build_qubo(G, flows, cands, lambda_mode)
+    n = qubo['n']
+    if n > max_vars:
+        raise ValueError(f'{n} variables is too many for exhaustive search')
+    N = 1 << n
+    bits = ((np.arange(N)[:, None] >> np.arange(n)) & 1).astype(np.float64)
+    E = np.einsum('ij,jk,ik->i', bits, qubo['Q'], bits)
+    best = int(np.argmin(E))
+    xb = bits[best]
+    per_flow = defaultdict(list)
+    for (fid, _), v in qubo['var_index'].items():
+        per_flow[fid].append(v)
+    feasible = all(xb[vs].sum() == 1 for vs in per_flow.values())
+
+    import itertools
+    fids = sorted(per_flow)
+    best_cong = min(
+        congestion_direct(G, flows, cands, dict(zip(fids, combo)))
+        for combo in itertools.product(*[range(len(cands[f])) for f in fids]))
+    qubo_cong = E[best] - qubo['offset']
+    return {'n_vars': n, 'min_energy_is_feasible': bool(feasible),
+            'qubo_min_congestion': float(qubo_cong),
+            'bruteforce_min_congestion': float(best_cong),
+            'match': bool(feasible and abs(qubo_cong - best_cong) < 1e-9),
+            'lambda': qubo['lam']}
