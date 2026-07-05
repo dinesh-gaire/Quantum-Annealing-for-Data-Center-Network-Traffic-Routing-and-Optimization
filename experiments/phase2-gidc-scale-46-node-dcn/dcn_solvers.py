@@ -137,3 +137,36 @@ def solve_qpu(qubo, cands, num_reads=200, chain_strength=None):
                     ss.info.get('timing', {}).get('qpu_access_time')}
     return None
 
+
+# -----------------------------------------------------------------------------
+# Penalty tuning and classical post-processing
+# -----------------------------------------------------------------------------
+
+def solve_sa_tuned(G, flows, cands, tight_lambda, fractions=(0.15, 0.25, 0.4, 0.6, 1.0),
+                   num_reads=100, num_sweeps=2000, seed=0):
+    """
+    Solve the QUBO for several penalty values lambda = fraction * tight_lambda and
+    keep the best FEASIBLE routing. The tight bound guarantees feasibility but
+    makes the energy landscape too rugged for single-bit-flip annealing (moving
+    a flow between paths passes through an infeasible state that costs lambda),
+    so smaller values usually give better routings as long as reads stay feasible.
+    """
+    from dcn_qubo import build_qubo, congestion_direct
+    best, total_time = None, 0.0
+    for fr in fractions:
+        q = build_qubo(G, flows, cands, lambda_value=fr * tight_lambda)
+        s = solve_sa(q, cands, num_reads=num_reads, num_sweeps=num_sweeps, seed=seed)
+        total_time += s['time_s']
+        if s['used_repair']:
+            continue                                   # no feasible read: discard
+        cong = congestion_direct(G, flows, cands, s['choice'])
+        if best is None or cong < best['congestion']:
+            best = dict(s, congestion=cong, lambda_used=fr * tight_lambda,
+                        lambda_fraction=fr, n=q['n'], density=q['density'])
+    if best is None:                                   # extremely unlikely
+        q = build_qubo(G, flows, cands, lambda_value=2 * tight_lambda)
+        best = solve_sa(q, cands, num_reads=num_reads, num_sweeps=num_sweeps, seed=seed)
+        best.update(lambda_used=2 * tight_lambda, lambda_fraction=2.0,
+                    n=q['n'], density=q['density'])
+    best['time_s'] = total_time                        # includes the tuning cost
+    return best
