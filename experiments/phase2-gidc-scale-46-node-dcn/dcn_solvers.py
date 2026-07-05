@@ -170,3 +170,47 @@ def solve_sa_tuned(G, flows, cands, tight_lambda, fractions=(0.15, 0.25, 0.4, 0.
                     n=q['n'], density=q['density'])
     best['time_s'] = total_time                        # includes the tuning cost
     return best
+
+
+def local_refine(G, flows, cands, choice, max_rounds=30):
+    """
+    Flow-move local search: repeatedly re-assign one flow to the candidate path
+    that most reduces the congestion score. It is the move that single-bit-flip
+    annealing cannot make directly, and corresponds to the classical
+    post-processing step used by hybrid solvers. Reported separately from the
+    raw QUBO result.
+    """
+    dem = {f['id']: f['demand'] for f in flows}
+    load = defaultdict(float)
+    for fid, p in choice.items():
+        for l in cands[fid][p]['fabric_links']:
+            load[l] += dem[fid]
+    cap = lambda l: G[l[0]][l[1]]['capacity']
+    choice = dict(choice)
+    for _ in range(max_rounds):
+        improved = False
+        for fid in sorted(choice, key=lambda i: -dem[i]):
+            old = choice[fid]
+            old_links = set(cands[fid][old]['fabric_links'])
+            best_p, best_delta = old, 0.0
+            for p, path in enumerate(cands[fid]):
+                if p == old:
+                    continue
+                new_links = set(path['fabric_links'])
+                delta = 0.0
+                for l in old_links - new_links:
+                    delta += ((load[l] - dem[fid]) ** 2 - load[l] ** 2) / cap(l) ** 2
+                for l in new_links - old_links:
+                    delta += ((load[l] + dem[fid]) ** 2 - load[l] ** 2) / cap(l) ** 2
+                if delta < best_delta - 1e-12:
+                    best_p, best_delta = p, delta
+            if best_p != old:
+                for l in old_links:
+                    load[l] -= dem[fid]
+                for l in cands[fid][best_p]['fabric_links']:
+                    load[l] += dem[fid]
+                choice[fid] = best_p
+                improved = True
+        if not improved:
+            break
+    return {fid: cands[fid][p] for fid, p in choice.items()}, choice
