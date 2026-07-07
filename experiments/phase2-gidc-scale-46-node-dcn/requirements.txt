@@ -1,0 +1,6 @@
+networkx
+numpy
+matplotlib
+dwave-neal
+dwave-ocean-sdk
+gurobipy
