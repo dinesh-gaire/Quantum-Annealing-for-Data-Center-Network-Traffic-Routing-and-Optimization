@@ -1,0 +1,86 @@
+{
+  "FB2010-1Hr-150-0.txt": {
+    "url": "https://raw.githubusercontent.com/coflow/coflow-benchmark/90fc587167b8501ecc42d581577a7d0fc8491c7e/FB2010-1Hr-150-0.txt",
+    "total_bytes": 137746,
+    "download_bytes": 137746,
+    "sha256": "cdd0d94d26c6ab10ce3634cf6a0f836859578e914de6b6faa980a245237dbc6e"
+  },
+  "FB24RawDataProcessor.cpp": {
+    "url": "https://raw.githubusercontent.com/Jelefy/FastReChainEval/fc486506e53e7e1b0a05b6c4bd2a3978110de543/src/FB24RawDataProcessor.cpp",
+    "total_bytes": 6563,
+    "download_bytes": 6563,
+    "sha256": "4319b0eadc614dc2e41ed96dbad70826d0895e4e99cc3fe9eb1da50fd8e7ea3c"
+  },
+  "coflow-readme.md": {
+    "url": "https://raw.githubusercontent.com/coflow/coflow-benchmark/90fc587167b8501ecc42d581577a7d0fc8491c7e/README.md",
+    "total_bytes": 2386,
+    "download_bytes": 2386,
+    "sha256": "9bfd74e678b15d2f8af79907ee0bec6cc872af371c03c03ce830853a2748b8cb"
+  },
+  "fast-license.txt": {
+    "url": "https://raw.githubusercontent.com/Jelefy/FastReChainEval/fc486506e53e7e1b0a05b6c4bd2a3978110de543/LICENSE",
+    "total_bytes": 1068,
+    "download_bytes": 1068,
+    "sha256": "51fe669eb5719462407a099974f65b26b11b6b1efae8a7958dac5c9dffe9a253"
+  },
+  "fb24.prefix": {
+    "url": "https://media.githubusercontent.com/media/Jelefy/FastReChainEval/fc486506e53e7e1b0a05b6c4bd2a3978110de543/data/fb24/fb24_A.csv",
+    "total_bytes": 802386692,
+    "download_bytes": 16777216,
+    "sha256": "ea1c6a7d4c0eaa5854523a91bcf2ce582b3dcad2c6634d3ad6a7bc97bf239f08"
+  },
+  "fb24_A.csv": {
+    "url": "https://raw.githubusercontent.com/Jelefy/FastReChainEval/fc486506e53e7e1b0a05b6c4bd2a3978110de543/data/fb24/fb24_A.csv",
+    "total_bytes": 134,
+    "download_bytes": 134,
+    "sha256": "9e7d51f52f20426ec86eb5b9e6a26e8d814124988179e38367c3f76b7ef19c2a"
+  },
+  "fb24_A.json": {
+    "url": "https://raw.githubusercontent.com/Jelefy/FastReChainEval/fc486506e53e7e1b0a05b6c4bd2a3978110de543/data/fb24/fb24_A.json",
+    "total_bytes": 59,
+    "download_bytes": 59,
+    "sha256": "a84054e09c71cc946421a7982373ea6223d29fbd5c1c8e9645465067e212cdb0"
+  },
+  "prv1.cdp.txt": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/prv1.cdp.txt",
+    "total_bytes": 3134,
+    "download_bytes": 3134,
+    "sha256": "4d59f5d45d4027aeb05606d9c5dec54a7cb9c41db49dd263a0c0d7559049e542"
+  },
+  "schema.sql": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/routerinterfacedata.sql",
+    "total_bytes": 690,
+    "download_bytes": 690,
+    "sha256": "fd9f665ea01eb32bd371200143d44d509435b3307bfb4a237f8c2f42ead93d6f"
+  },
+  "univ1_trace.tgz": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/univ1_trace.tgz",
+    "total_bytes": 433613694,
+    "download_bytes": 2097152,
+    "sha256": "4adf025e9c05da078fcf4647d316cff2f637f745f0140f9d933011166915ca81"
+  },
+  "univ2_trace.tgz": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/univ2_trace.tgz",
+    "total_bytes": 1395866897,
+    "download_bytes": 2097152,
+    "sha256": "7d41d854e310eca2b1cf70396c066830c4fb8a04da931962e5bb9980864be39d"
+  },
+  "unv1.cdp.txt": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/unv1.cdp.txt",
+    "total_bytes": 1956,
+    "download_bytes": 1956,
+    "sha256": "e5adfe306f9fd8dfb018e61e6fb50ec4d81cf6e0352b93e7baad78298011cbc9"
+  },
+  "unv1.sql.tgz": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/unv1.sql.tgz",
+    "total_bytes": 26599877,
+    "download_bytes": 2097152,
+    "sha256": "77ff7c743161b530257587c116d4c3e4fbecc2131bbcd0ccb5b914fb27115d7e"
+  },
+  "unv2.cdp.txt": {
+    "url": "https://pages.cs.wisc.edu/~tbenson/IMC_DATA/unv2.cdp.txt",
+    "total_bytes": 1565,
+    "download_bytes": 1565,
+    "sha256": "e779e9b07ee32cd95bc5ba2ec31316e841f05a7657bcca4c111c60ba337803d5"
+  }
+}
