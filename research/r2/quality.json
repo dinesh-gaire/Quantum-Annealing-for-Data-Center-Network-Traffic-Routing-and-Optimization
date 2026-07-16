@@ -1,0 +1,345 @@
+{
+  "coflows": {
+    "arrival_range_ms": [
+      0,
+      3629235
+    ],
+    "jobs": 526,
+    "mapper_entries": 10753,
+    "ports": 150,
+    "reducer_MB_range": [
+      1.0,
+      232145.0
+    ],
+    "reducer_entries": 10609
+  },
+  "diagnostics": {
+    "fb24_fat": {
+      "joint_beats_single": 1,
+      "observations": 90,
+      "ranges": {
+        "groups": [
+          1147,
+          9625.5,
+          9729
+        ],
+        "joint_only": [
+          17,
+          118.0,
+          167
+        ],
+        "negative": [
+          4069,
+          263972.0,
+          270964
+        ],
+        "nonzero": [
+          8037,
+          527615.0,
+          541309
+        ],
+        "single_improving": [
+          531,
+          4803.5,
+          5018
+        ]
+      },
+      "with_joint": 90
+    },
+    "fb24_leaf": {
+      "joint_beats_single": 0,
+      "observations": 90,
+      "ranges": {
+        "groups": [
+          1147,
+          9625.5,
+          9729
+        ],
+        "joint_only": [
+          17,
+          163.5,
+          330
+        ],
+        "negative": [
+          5512,
+          337454.0,
+          345097
+        ],
+        "nonzero": [
+          11182,
+          675009.5,
+          689835
+        ],
+        "single_improving": [
+          537,
+          4795.0,
+          4961
+        ]
+      },
+      "with_joint": 90
+    },
+    "univ1_leaf": {
+      "joint_beats_single": 2,
+      "observations": 36,
+      "ranges": {
+        "groups": [
+          233,
+          325.0,
+          557
+        ],
+        "joint_only": [
+          0,
+          2.5,
+          9
+        ],
+        "negative": [
+          1526,
+          3513.0,
+          10139
+        ],
+        "nonzero": [
+          3137,
+          7101.5,
+          20380
+        ],
+        "single_improving": [
+          125,
+          168.5,
+          285
+        ]
+      },
+      "with_joint": 32
+    },
+    "univ2_leaf": {
+      "joint_beats_single": 1,
+      "observations": 10,
+      "ranges": {
+        "groups": [
+          162,
+          209.0,
+          555
+        ],
+        "joint_only": [
+          1,
+          3.0,
+          18
+        ],
+        "negative": [
+          1002,
+          1762.5,
+          18729
+        ],
+        "nonzero": [
+          2036,
+          3605.0,
+          37572
+        ],
+        "single_improving": [
+          80,
+          98.5,
+          276
+        ]
+      },
+      "with_joint": 10
+    }
+  },
+  "example": {
+    "capacity": 13026.25,
+    "groups": 1147,
+    "sha256": "fcd3cd4d1fe8c388de0629ad8bd7bb269b284d727b8e27dd1579b994d92b5298",
+    "weight": 962004
+  },
+  "facebook": {
+    "empty_ticks": [
+      1,
+      2,
+      5,
+      9
+    ],
+    "inter_pairs": 11274,
+    "intra_weight": 10526,
+    "length_range": [
+      60,
+      64332
+    ],
+    "metadata": {
+      "maxTimestamp": 86881,
+      "numPackets": 47667804,
+      "numRacks": 155
+    },
+    "observed_racks": 152,
+    "records": 854918,
+    "records_above_9000": 1999,
+    "total_weight": 662872794,
+    "weight_above_9000": 31923234
+  },
+  "modeled": {
+    "fat_tree": {
+      "directed_links": 5832,
+      "empty_leaves": 7,
+      "k": 18,
+      "leaves": 162,
+      "paths_per_assigned_pair": {
+        "9": 613,
+        "81": 11322
+      },
+      "physical_links": 2916,
+      "switches": 405
+    },
+    "leaf_spine": {
+      "directed_links": 1240,
+      "leaves": 155,
+      "paths_per_pair": 4,
+      "physical_links": 620,
+      "spines": 4
+    }
+  },
+  "snmp": {
+    "first_insert_fields": "time, dcid, devname, infname,inbits,outbits, inerror,outerror",
+    "member": "unv1.sql"
+  },
+  "topologies": {
+    "prv1": {
+      "ambiguous_rows": 0,
+      "edge_labels": 49,
+      "extra_parallel_port_pairs": 22,
+      "internal_nodes": 51,
+      "internal_port_pairs": 118,
+      "internal_port_prefixes": {
+        "Gig": 234,
+        "Ten": 2
+      },
+      "rows": 121,
+      "unique_port_pairs": 120,
+      "unordered_edge_pair_shortest_path_counts": {
+        "1": 117,
+        "2": 514,
+        "3": 387,
+        "4": 68,
+        "5": 36,
+        "7": 6,
+        "9": 3,
+        "10": 32,
+        "11": 6,
+        "19": 6,
+        "28": 1
+      }
+    },
+    "unv1": {
+      "ambiguous_rows": 0,
+      "edge_labels": 18,
+      "extra_parallel_port_pairs": 2,
+      "internal_nodes": 20,
+      "internal_port_pairs": 39,
+      "internal_port_prefixes": {
+        "Gig": 40,
+        "Ten": 38
+      },
+      "rows": 82,
+      "unique_port_pairs": 43,
+      "unordered_edge_pair_shortest_path_counts": {
+        "2": 120,
+        "3": 32,
+        "5": 1
+      }
+    },
+    "unv2": {
+      "ambiguous_rows": 6,
+      "edge_labels": 34,
+      "extra_parallel_port_pairs": 2,
+      "internal_nodes": 36,
+      "internal_port_pairs": 32,
+      "internal_port_prefixes": {
+        "FastEthernet": 40,
+        "GigabitEthernet": 20,
+        "Vlan": 3,
+        "unrouted": 1
+      },
+      "rows": 38,
+      "unique_port_pairs": 38,
+      "unordered_edge_pair_shortest_path_counts": {
+        "0": 255,
+        "1": 305,
+        "2": 1
+      }
+    }
+  },
+  "univ1": {
+    "captured_shorter_than_original": 82327,
+    "categories": {
+      "non_ipv4": 17095,
+      "other_protocol": 7497,
+      "tcp": 63445,
+      "udp": 12706
+    },
+    "complete_records": 100743,
+    "groups_per_second": [
+      402,
+      412,
+      366,
+      411,
+      245,
+      335,
+      240,
+      302,
+      273,
+      294,
+      292,
+      331,
+      299,
+      481,
+      383,
+      410,
+      260,
+      340,
+      305,
+      341,
+      271,
+      383,
+      477,
+      488,
+      313,
+      271,
+      510,
+      439,
+      334,
+      318,
+      463,
+      568,
+      282,
+      433,
+      403,
+      495
+    ],
+    "interior_seconds": 36,
+    "member": "univ1_pt1",
+    "span_us": 37158233,
+    "time_reversals": 0
+  },
+  "univ2": {
+    "captured_shorter_than_original": 147832,
+    "categories": {
+      "non_ipv4": 1567,
+      "other_protocol": 37,
+      "tcp": 71,
+      "udp": 147118
+    },
+    "complete_records": 148793,
+    "groups_per_second": [
+      203,
+      219,
+      175,
+      230,
+      602,
+      326,
+      303,
+      204,
+      226,
+      225
+    ],
+    "interior_seconds": 10,
+    "member": "univ2_pt0",
+    "span_us": 11060745,
+    "time_reversals": 1
+  }
+}
