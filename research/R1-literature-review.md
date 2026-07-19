@@ -1,6 +1,6 @@
 # R1 · Which route changes should a limited optimizer consider together?
 
-**Decision on 22 December 2026** · Advance a question about selecting interacting route changes to data feasibility review. Keep quantum annealing as a separately testable solver. The literature supports a candidate research gap. Priority, practical value and hardware benefit remain open.
+**Decision** · Advance a question about selecting interacting route changes to data feasibility review. Keep quantum annealing as a separately testable solver. The literature supports a candidate research gap. Priority, practical value and hardware benefit remain open.
 
 [Roadmap](../RESEARCH_ROADMAP.md) · [Evidence matrix with paper links and locators](R1-evidence.md) · [Exact queries and counts](R1-search-log.csv)
 
