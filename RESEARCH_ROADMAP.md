@@ -1,6 +1,6 @@
 # Research roadmap for data center routing and quantum annealing
 
-**Status** · R0 planning and the [R1 scoped literature review](research/R1-literature-review.md) are complete. R2 is next and has not started. The proposed contribution still depends on data feasibility and the prior-work checks recorded in R1.
+**Status** · R0 planning, the [R1 literature review](research/R1-literature-review.md) and [R2 data feasibility audit](research/R2-data-feasibility.md) are complete. R3 is next and has not started. R2 found limited initial gains from pairs that help only together. Revisit the broader interaction question and the effect of demand granularity before choosing an algorithm.
 
 The goal is a reproducible study with one defensible journal contribution. The thesis can cover the wider engineering process. The research stages below are separate from the original experiment directory names.
 
@@ -28,9 +28,9 @@ Compare DCN routing, classical optimization, binary quadratic formulations and a
 
 ## R2 · Data and topology feasibility
 
-Check timestamps, packet sizes, sampling, endpoint granularity, observation points, gaps and reuse terms. Facebook Cluster A, Benson traces and coflow records are candidates. Check parallel links, capacities and available paths in any topology. Preserve aggregation levels. Use relative volume and explicit load scaling if absolute rates cannot be recovered.
+The [R2 decision](research/R2-data-feasibility.md) recommends conditional use of Facebook rack aggregates on a modeled four-spine network, a fat-tree sensitivity check, university packet excerpts and controlled workloads. Sampling, upstream permissions and endpoint mapping remain limited. Use relative weights and preserve observed aggregation levels.
 
-**Deliverables** · Source register, versions and checksums, small loader, quality report, controlled generator specification and untouched test boundaries.
+**Deliverables** · [Source register and reproduction steps](research/r2/README.md), [versions and checksums](research/r2/sources.json), [loader](research/r2/workloads.py), [quality report](research/r2/quality.json), [controlled generator specification and test boundaries](research/R2-data-feasibility.md#data-boundaries).
 
 **Exit** · Recreate at least one routing instance and identify every measured, inferred and assumed quantity. If a source fails, change source or narrow the question to theory and controlled benchmarks.
 
