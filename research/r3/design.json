@@ -1,0 +1,134 @@
+{
+  "version": "R3-v1",
+  "stage": "prospective design, before R6 pilot lock",
+  "primary": {
+    "unit": "independently generated demand matrix",
+    "fabric": "leaf-spine",
+    "leaves": 155,
+    "spines": 4,
+    "load": 0.8,
+    "profiles": [
+      "lognormal",
+      "hotspot"
+    ],
+    "densities": [
+      0.2,
+      1
+    ],
+    "groups_per_pair": 1,
+    "alternative": "R2 hash",
+    "hash_seeds": [
+      0,
+      1,
+      2
+    ],
+    "change_cap": 8,
+    "width": 16,
+    "fractional_steps": 3,
+    "deadline_ms": 1000,
+    "threads": 1,
+    "candidate": "greedy with exclusion bounds",
+    "reference": "one eligible matched selector selected on development validation",
+    "backend": "exact component tables with cardinality DP",
+    "endpoint": "percentage of initial dispersion removed",
+    "min_effect_pp": 1,
+    "mlu_margin": 0.01,
+    "excess_margin": 0.001
+  },
+  "development": {
+    "tuning": [
+      0,
+      160
+    ],
+    "validation": [
+      160,
+      240
+    ],
+    "precision_pilot": [
+      240,
+      320
+    ],
+    "intervals": "half-open seed ID ranges, modulo 4 assigns stratum"
+  },
+  "test": {
+    "first_seed": 10000,
+    "stop_before": 20000,
+    "min_per_stratum": 20,
+    "max_per_stratum": 60,
+    "target_half_width_pp": 0.5,
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 302301,
+    "ci": 0.95,
+    "precision_multiplier": 1.96
+  },
+  "facebook": {
+    "development": [
+      0,
+      43200
+    ],
+    "buffer": [
+      43200,
+      57600
+    ],
+    "test": [
+      57600,
+      82800
+    ],
+    "ticks_per_window": 60,
+    "min_occupied_ticks": 54,
+    "min_eligible_fraction": 0.9,
+    "block_windows": 20,
+    "block_sensitivity": [
+      10,
+      40
+    ]
+  },
+  "sensitivity": {
+    "width_and_cap": [
+      [
+        8,
+        8
+      ],
+      [
+        16,
+        4
+      ],
+      [
+        16,
+        8
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        32,
+        8
+      ]
+    ],
+    "deadlines_ms": [
+      100,
+      1000,
+      5000
+    ],
+    "split_counts": [
+      1,
+      4,
+      16
+    ],
+    "loads": [
+      0.5,
+      0.8,
+      1.1
+    ]
+  },
+  "r6_required": [
+    "code and environment hashes",
+    "instance and run manifest",
+    "eligibility decisions",
+    "single locked comparator per comparison",
+    "pilot variance and sample size",
+    "hardware scope",
+    "tuning logs and stopping rules"
+  ]
+}
