@@ -1,6 +1,6 @@
 # Research roadmap for data center routing and quantum annealing
 
-**Status** · R0 planning, the [R1 literature review](research/R1-literature-review.md) and [R2 data feasibility audit](research/R2-data-feasibility.md) are complete. R3 is next and has not started. R2 found limited initial gains from pairs that help only together. Revisit the broader interaction question and the effect of demand granularity before choosing an algorithm.
+**Status** · R0 planning, [R1 literature review](research/R1-literature-review.md), [R2 data feasibility](research/R2-data-feasibility.md) and [R3 study design](research/R3-protocol.md) are complete. R4 reference implementation and correctness is next. Main experiments and hardware evaluation remain pending.
 
 The goal is a reproducible study with one defensible journal contribution. The thesis can cover the wider engineering process. The research stages below are separate from the original experiment directory names.
 
@@ -36,9 +36,9 @@ The [R2 decision](research/R2-data-feasibility.md) recommends conditional use of
 
 ## R3 · Research question and evaluation design
 
-Choose one primary question from R1 and R2. Specify the decision unit, available information, allowed paths, capacity treatment, primary endpoint and smallest meaningful effect. Separate maximum link utilization, squared utilization and measured packet loss.
+Test whether bounding the cost of omitted moves improves selection under a shared deadline and change cap. Use controlled workloads for the primary inference and eligible public traces for external checks. Keep solver attribution separate from route selection.
 
-**Deliverable** · Protocol covering the model, hypotheses, comparison methods, compute and change budgets, tuning split, uncertainty and claim boundaries.
+**Deliverables** · [Protocol and hypotheses](research/R3-protocol.md), [development evidence](research/r3/evidence.md), [model and proof](research/r3/formulation.md), [evaluation rules](research/r3/evaluation.md) and [design constants](research/r3/design.json).
 
 **Exit** · Specify interpretations for positive, negative and inconclusive evidence. Retain controller integration, emulation, QPU tests or cost analysis only where the question requires them.
 
